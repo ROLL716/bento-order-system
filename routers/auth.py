@@ -12,6 +12,7 @@ from database import get_db
 from models import User
 from schemas import UserCreate, UserLogin, TokenResponse, UserResponse, SuccessResponse
 from auth import verify_password, get_password_hash, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from dependencies import get_current_user
 
 router = APIRouter(prefix="/auth", tags=["認証"])
 
@@ -112,3 +113,10 @@ def logout():
     クライアント側でトークンを削除してください。
     """
     return {"success": True, "message": "Successfully logged out"}
+
+@router.get("/me", response_model=UserResponse, summary="現在ログインしているユーザーを取得")
+def get_current_user_endpoint(current_user: User = Depends(get_current_user)):
+    """
+    現在の認証済みユーザー情報を返す
+    """
+    return current_user
